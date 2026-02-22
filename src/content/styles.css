@@ -1,0 +1,116 @@
+/* ============================================================
+ * NoteMute Content Script スタイル
+ * ============================================================ */
+
+/* --- 超強力隠蔽クラス（React + CSS Grid 頑固対策） ---
+ * display:none + サイズゼロ + 画面外追放で完全排除。
+ */
+.note-mute-hidden {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  position: absolute !important;
+  left: -9999px !important;
+  pointer-events: none !important;
+}
+
+/* --- バッチラッパー透過化 ---
+ * 無限スクロールでフレームワークが挿入する中間ラッパー div を
+ * display:contents で透過させ、中のカードを Grid 直接子として
+ * 扱わせる。これにより非表示カードの gap が発生しない。
+ */
+[data-notemute-contents]:not(.note-mute-hidden) {
+  display: contents !important;
+}
+
+/* 後方互換: data 属性による非表示（旧方式フォールバック） */
+[data-notemute-hidden] {
+  display: none !important;
+}
+
+/* --- カードコンテナ（ボタン配置の基準） --- */
+.notemute-card-container {
+  position: relative !important;
+}
+
+/* --- ミュートボタン（各投稿右上に固定配置） --- */
+.notemute-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.notemute-card-container:hover .notemute-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.notemute-btn:hover {
+  background: rgba(231, 76, 60, 0.85);
+  transform: scale(1.05);
+}
+
+.notemute-btn:active {
+  transform: scale(0.95);
+}
+
+.notemute-btn--active {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  color: #fff;
+  background: rgba(100, 100, 100, 0.6);
+  cursor: default;
+}
+
+.notemute-btn--active:hover {
+  background: rgba(100, 100, 100, 0.6);
+  transform: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .notemute-btn {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .notemute-btn:hover {
+    background: rgba(231, 76, 60, 0.85);
+  }
+
+  .notemute-btn--active {
+    background: rgba(80, 80, 80, 0.7);
+  }
+
+  .notemute-btn--active:hover {
+    background: rgba(80, 80, 80, 0.7);
+  }
+}

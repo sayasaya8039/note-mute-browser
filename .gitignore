@@ -1,0 +1,11 @@
+node_modules/
+note_mute_browser/
+dist/
+*.zip
+.env
+.env.*
+.DS_Store
+Thumbs.db
+data/
+FINDINGS-*.md
+NoteMute-*.zip
