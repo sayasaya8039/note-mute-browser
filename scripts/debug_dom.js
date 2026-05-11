@@ -4,7 +4,7 @@
 // 使い方: note.com/following を開き、DevTools Console にこのコードを貼り付ける
 // 結果をコピーして開発者に共有してください
 
-(function() {
+(() => {
   const results = {
     url: location.href,
     timestamp: new Date().toISOString(),
@@ -13,13 +13,13 @@
     articleLinks: [],
 
     // 2. カード候補要素
-    articleTags: document.querySelectorAll('article').length,
+    articleTags: document.querySelectorAll("article").length,
     gridContainers: document.querySelectorAll('[class*="grid"]').length,
     flexContainers: document.querySelectorAll('[class*="flex"]').length,
 
     // 3. MutationObserver ターゲット
-    nextDiv: !!document.querySelector('#__next'),
-    mainTag: !!document.querySelector('main'),
+    nextDiv: !!document.querySelector("#__next"),
+    mainTag: !!document.querySelector("main"),
     mainContent: !!document.querySelector('[id="main-content"]'),
 
     // 4. 全 a タグのサンプル
@@ -30,9 +30,10 @@
   const artLinks = document.querySelectorAll('a[href*="/n/"]');
   artLinks.forEach((a, i) => {
     if (i < 20) {
-      const card = a.closest('article') || a.parentElement?.parentElement?.parentElement;
+      const card =
+        a.closest("article") || a.parentElement?.parentElement?.parentElement;
       results.articleLinks.push({
-        href: a.getAttribute('href'),
+        href: a.getAttribute("href"),
         text: a.textContent?.trim().substring(0, 50),
         parentTag: a.parentElement?.tagName,
         parentClass: a.parentElement?.className?.substring(0, 80),
@@ -46,7 +47,7 @@
   const allLinks = document.querySelectorAll('a[href^="/"]');
   allLinks.forEach((a, i) => {
     if (i < 30) {
-      results.allLinkSamples.push(a.getAttribute('href'));
+      results.allLinkSamples.push(a.getAttribute("href"));
     }
   });
 
@@ -60,9 +61,10 @@
     results.cardHtmlSample = ancestor.outerHTML.substring(0, 3000);
   } else {
     // 記事リンクが無い場合、mainの子要素構造を出力
-    const main = document.querySelector('main') || document.querySelector('#__next');
+    const main =
+      document.querySelector("main") || document.querySelector("#__next");
     if (main) {
-      const children = Array.from(main.children).map(c => ({
+      const children = Array.from(main.children).map((c) => ({
         tag: c.tagName,
         class: c.className?.substring(0, 80),
         childCount: c.children.length,
@@ -72,8 +74,8 @@
     }
   }
 
-  console.log('=== NoteMute DOM Debug ===');
+  console.log("=== NoteMute DOM Debug ===");
   console.log(JSON.stringify(results, null, 2));
-  console.log('=== Copy the above JSON and share ===');
+  console.log("=== Copy the above JSON and share ===");
   return results;
 })();

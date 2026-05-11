@@ -1,19 +1,19 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { resetStorage } from "../../__tests__/setup";
 import {
   addMute,
-  removeMute,
-  toggleMute,
-  getMuteList,
-  importMutes,
-  getSettings,
-  updateSettings,
-  getGlobalEnabled,
-  setGlobalEnabled,
-  incrementStats,
-  getMuteStats,
-  resetStats,
   checkVersion,
+  getGlobalEnabled,
+  getMuteList,
+  getMuteStats,
+  getSettings,
+  importMutes,
+  incrementStats,
+  removeMute,
+  resetStats,
+  setGlobalEnabled,
+  toggleMute,
+  updateSettings,
 } from "../storage";
 import type { MuteEntry } from "../types";
 
@@ -30,8 +30,21 @@ describe("getMuteList", () => {
   it("filters expired entries", async () => {
     await chrome.storage.sync.set({
       mutes: [
-        { id: "1", type: "user", value: "alice", enabled: true, createdAt: "2024-01-01", expiresAt: 1 },
-        { id: "2", type: "user", value: "bob", enabled: true, createdAt: "2024-01-01" },
+        {
+          id: "1",
+          type: "user",
+          value: "alice",
+          enabled: true,
+          createdAt: "2024-01-01",
+          expiresAt: 1,
+        },
+        {
+          id: "2",
+          type: "user",
+          value: "bob",
+          enabled: true,
+          createdAt: "2024-01-01",
+        },
       ],
       storageOverflow: false,
     });
@@ -111,8 +124,20 @@ describe("toggleMute", () => {
 describe("importMutes", () => {
   it("imports valid entries", async () => {
     const entries: MuteEntry[] = [
-      { id: "ext-1", type: "user", value: "imported_user", enabled: true, createdAt: "2024-01-01" },
-      { id: "ext-2", type: "keyword", value: "imported_kw", enabled: true, createdAt: "2024-01-01" },
+      {
+        id: "ext-1",
+        type: "user",
+        value: "imported_user",
+        enabled: true,
+        createdAt: "2024-01-01",
+      },
+      {
+        id: "ext-2",
+        type: "keyword",
+        value: "imported_kw",
+        enabled: true,
+        createdAt: "2024-01-01",
+      },
     ];
     const result = await importMutes(entries);
     expect(result).toHaveLength(2);
@@ -121,8 +146,20 @@ describe("importMutes", () => {
   it("deduplicates against existing entries", async () => {
     await addMute("user", "alice");
     const entries: MuteEntry[] = [
-      { id: "ext-1", type: "user", value: "alice", enabled: true, createdAt: "2024-01-01" },
-      { id: "ext-2", type: "user", value: "bob", enabled: true, createdAt: "2024-01-01" },
+      {
+        id: "ext-1",
+        type: "user",
+        value: "alice",
+        enabled: true,
+        createdAt: "2024-01-01",
+      },
+      {
+        id: "ext-2",
+        type: "user",
+        value: "bob",
+        enabled: true,
+        createdAt: "2024-01-01",
+      },
     ];
     const result = await importMutes(entries);
     expect(result).toHaveLength(2);
@@ -130,9 +167,27 @@ describe("importMutes", () => {
 
   it("rejects invalid entries", async () => {
     const entries = [
-      { id: "bad-1", type: "invalid", value: "test", enabled: true, createdAt: "2024-01-01" },
-      { id: "bad-2", type: "user", value: "", enabled: true, createdAt: "2024-01-01" },
-      { id: "bad-3", type: "keyword", value: "valid", enabled: true, createdAt: "2024-01-01" },
+      {
+        id: "bad-1",
+        type: "invalid",
+        value: "test",
+        enabled: true,
+        createdAt: "2024-01-01",
+      },
+      {
+        id: "bad-2",
+        type: "user",
+        value: "",
+        enabled: true,
+        createdAt: "2024-01-01",
+      },
+      {
+        id: "bad-3",
+        type: "keyword",
+        value: "valid",
+        enabled: true,
+        createdAt: "2024-01-01",
+      },
     ] as unknown as MuteEntry[];
     const result = await importMutes(entries);
     expect(result).toHaveLength(1);

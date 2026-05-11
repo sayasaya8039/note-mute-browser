@@ -7,7 +7,7 @@ interface Step {
   readonly details: readonly string[];
 }
 
-const STEPS: readonly Step[] = [
+const STEPS: readonly [Step, ...Step[]] = [
   {
     title: "カードミュート",
     icon: "\uD83D\uDD07",
@@ -43,6 +43,7 @@ const STEPS: readonly Step[] = [
 export function Onboarding() {
   const [currentStep, setCurrentStep] = useState(0);
   const isLastStep = currentStep === STEPS.length;
+  const currentStepData = STEPS[currentStep] ?? STEPS[0];
 
   return (
     <div className="min-h-screen bg-note-bg flex items-center justify-center p-6 dark:bg-gray-900">
@@ -61,7 +62,7 @@ export function Onboarding() {
         <div className="bg-white rounded-xl shadow-lg p-8 dark:bg-gray-800">
           {!isLastStep ? (
             <StepContent
-              step={STEPS[currentStep]}
+              step={currentStepData}
               stepNumber={currentStep + 1}
               totalSteps={STEPS.length}
             />
@@ -75,7 +76,7 @@ export function Onboarding() {
             <div className="flex gap-2">
               {STEPS.map((_, i) => (
                 <button
-                  key={`step-${STEPS[i].title}`}
+                  key={`step-${STEPS[i]?.title ?? i}`}
                   type="button"
                   onClick={() => setCurrentStep(i)}
                   className={`w-2.5 h-2.5 rounded-full transition-colors ${

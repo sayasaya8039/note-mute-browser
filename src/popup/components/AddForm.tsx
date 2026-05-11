@@ -2,8 +2,8 @@
 // ミュートエントリ追加フォーム（キーワード詳細フィルタ対応）
 // ============================================================
 
-import { useCallback, useState } from "react";
 import type { MuteType } from "@shared/types";
+import { useCallback, useState } from "react";
 
 /** ミュート期間プリセット */
 const DURATION_PRESETS = [
@@ -88,17 +88,18 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
       const keywordOptions =
         muteType === "keyword"
           ? {
-              matchTargets: [
-                ...(matchTitle ? (["title"] as const) : []),
-                ...(matchBody ? (["body"] as const) : []),
-                ...(matchTag ? (["tag"] as const) : []),
-              ].length > 0
-                ? [
-                    ...(matchTitle ? (["title"] as const) : []),
-                    ...(matchBody ? (["body"] as const) : []),
-                    ...(matchTag ? (["tag"] as const) : []),
-                  ]
-                : undefined,
+              matchTargets:
+                [
+                  ...(matchTitle ? (["title"] as const) : []),
+                  ...(matchBody ? (["body"] as const) : []),
+                  ...(matchTag ? (["tag"] as const) : []),
+                ].length > 0
+                  ? [
+                      ...(matchTitle ? (["title"] as const) : []),
+                      ...(matchBody ? (["body"] as const) : []),
+                      ...(matchTag ? (["tag"] as const) : []),
+                    ]
+                  : undefined,
               caseSensitive: caseSensitive || undefined,
               exclude: exclude || undefined,
             }
@@ -109,7 +110,18 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
       setError("");
       setDurationPreset("");
     },
-    [inputValue, validate, onAdd, muteType, matchTitle, matchBody, matchTag, caseSensitive, exclude, computeExpiresAt],
+    [
+      inputValue,
+      validate,
+      onAdd,
+      muteType,
+      matchTitle,
+      matchBody,
+      matchTag,
+      caseSensitive,
+      exclude,
+      computeExpiresAt,
+    ],
   );
 
   const handleChange = useCallback(
@@ -123,7 +135,10 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
   );
 
   return (
-    <form onSubmit={handleSubmit} className="px-4 py-3 border-b border-note-border dark:border-gray-700">
+    <form
+      onSubmit={handleSubmit}
+      className="px-4 py-3 border-b border-note-border dark:border-gray-700"
+    >
       <div className="flex gap-2">
         <div className="flex-1 relative">
           <input
@@ -131,7 +146,11 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
             value={inputValue}
             onChange={handleChange}
             placeholder={placeholder}
-            aria-label={muteType === "user" ? "ミュートするユーザー名" : "ミュートするキーワード"}
+            aria-label={
+              muteType === "user"
+                ? "ミュートするユーザー名"
+                : "ミュートするキーワード"
+            }
             className={`w-full px-3 py-2 text-sm rounded-lg border transition-colors
               bg-white dark:bg-gray-800
               text-note-text dark:text-gray-200
@@ -154,14 +173,14 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
           追加
         </button>
       </div>
-      {error && (
-        <p className="mt-1.5 text-2xs text-note-danger">{error}</p>
-      )}
+      {error && <p className="mt-1.5 text-2xs text-note-danger">{error}</p>}
 
       {/* ミュート期間セレクタ（全ミュートタイプ共通） */}
       <div className="mt-2 px-0">
         <div className="flex items-center gap-2">
-          <span className="text-2xs text-note-muted dark:text-gray-500 shrink-0">期間:</span>
+          <span className="text-2xs text-note-muted dark:text-gray-500 shrink-0">
+            期間:
+          </span>
           <select
             value={durationPreset}
             onChange={(e) => setDurationPreset(e.target.value)}
@@ -171,7 +190,9 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
               focus:outline-none focus:ring-1 focus:ring-note-green/50"
           >
             {DURATION_PRESETS.map((p) => (
-              <option key={p.value} value={p.value}>{p.label}</option>
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
             ))}
           </select>
         </div>
@@ -189,7 +210,9 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
             />
             <select
               value={customUnit}
-              onChange={(e) => setCustomUnit(e.target.value as "hours" | "days")}
+              onChange={(e) =>
+                setCustomUnit(e.target.value as "hours" | "days")
+              }
               aria-label="カスタム期間の単位"
               className="text-2xs px-2 py-1 rounded border border-note-border dark:border-gray-600
                 bg-white dark:bg-gray-800 text-note-text dark:text-gray-200
@@ -216,7 +239,9 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
           {showAdvanced && (
             <div className="mt-1.5 space-y-1.5 pl-1">
               <div className="flex items-center gap-3">
-                <span className="text-2xs text-note-muted dark:text-gray-500 w-12 shrink-0">対象:</span>
+                <span className="text-2xs text-note-muted dark:text-gray-500 w-12 shrink-0">
+                  対象:
+                </span>
                 <label className="flex items-center gap-1 cursor-pointer">
                   <input
                     type="checkbox"
@@ -225,7 +250,9 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
                     className="h-3 w-3 rounded border-gray-300 text-note-green focus:ring-note-green"
                     aria-label="タイトルを対象に含める"
                   />
-                  <span className="text-2xs text-note-text dark:text-gray-300">タイトル</span>
+                  <span className="text-2xs text-note-text dark:text-gray-300">
+                    タイトル
+                  </span>
                 </label>
                 <label className="flex items-center gap-1 cursor-pointer">
                   <input
@@ -235,7 +262,9 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
                     className="h-3 w-3 rounded border-gray-300 text-note-green focus:ring-note-green"
                     aria-label="本文を対象に含める"
                   />
-                  <span className="text-2xs text-note-text dark:text-gray-300">本文</span>
+                  <span className="text-2xs text-note-text dark:text-gray-300">
+                    本文
+                  </span>
                 </label>
                 <label className="flex items-center gap-1 cursor-pointer">
                   <input
@@ -245,7 +274,9 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
                     className="h-3 w-3 rounded border-gray-300 text-note-green focus:ring-note-green"
                     aria-label="タグを対象に含める"
                   />
-                  <span className="text-2xs text-note-text dark:text-gray-300">タグ</span>
+                  <span className="text-2xs text-note-text dark:text-gray-300">
+                    タグ
+                  </span>
                 </label>
               </div>
               <div className="flex items-center gap-3">
@@ -257,7 +288,9 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
                     className="h-3 w-3 rounded border-gray-300 text-note-green focus:ring-note-green"
                     aria-label="大文字小文字を区別"
                   />
-                  <span className="text-2xs text-note-text dark:text-gray-300">大文字小文字区別</span>
+                  <span className="text-2xs text-note-text dark:text-gray-300">
+                    大文字小文字区別
+                  </span>
                 </label>
                 <label className="flex items-center gap-1 cursor-pointer">
                   <input
@@ -267,7 +300,9 @@ export function AddForm({ muteType, existingValues, onAdd }: AddFormProps) {
                     className="h-3 w-3 rounded border-gray-300 text-note-green focus:ring-note-green"
                     aria-label="除外キーワードとして設定"
                   />
-                  <span className="text-2xs text-note-text dark:text-gray-300">除外（否定マッチ）</span>
+                  <span className="text-2xs text-note-text dark:text-gray-300">
+                    除外（否定マッチ）
+                  </span>
                 </label>
               </div>
             </div>

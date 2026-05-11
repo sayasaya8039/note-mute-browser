@@ -4,34 +4,34 @@
 // メッセージハブ: popup / content script との通信を仲介
 // ストレージ管理: ミュートリスト CRUD + 設定 + 統計
 
-import type {
-  Message,
-  MutesResponse,
-  StatsResponse,
-  SettingsResponse,
-  ExportResponse,
-  VersionResponse,
-  Response,
-} from "@shared/types";
+import { extractUsernameFromPath } from "@shared/constants";
 import {
   addMute,
+  applyPreset,
+  checkVersion,
+  getGlobalEnabled,
   getMuteList,
+  getMuteStats,
+  getSettings,
+  importMutes,
+  incrementHiddenCount,
+  incrementStats,
   removeMute,
+  reorderMutes,
+  setGlobalEnabled,
   toggleMute,
   updateMute,
-  reorderMutes,
-  importMutes,
-  applyPreset,
-  getGlobalEnabled,
-  setGlobalEnabled,
-  getSettings,
   updateSettings,
-  getMuteStats,
-  incrementStats,
-  incrementHiddenCount,
-  checkVersion,
 } from "@shared/storage";
-import { extractUsernameFromPath } from "@shared/constants";
+import type {
+  ExportResponse,
+  Message,
+  MutesResponse,
+  Response,
+  SettingsResponse,
+  StatsResponse,
+  VersionResponse,
+} from "@shared/types";
 
 /**
  * 全ての note.com タブに MUTES_UPDATED メッセージをブロードキャスト

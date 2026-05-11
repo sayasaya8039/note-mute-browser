@@ -2,8 +2,8 @@
 // ミュートリスト表示コンポーネント（ドラッグ&ドロップ対応）
 // ============================================================
 
+import type { MuteEntry } from "@shared/types";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { MuteEntry, MutesResponse } from "@shared/types";
 
 /** 残り時間を人間が読める形式にフォーマット */
 function formatRemaining(expiresAt: number): string {
@@ -24,7 +24,12 @@ interface MuteListProps {
   readonly onReorder: (orderedIds: string[]) => void;
 }
 
-export function MuteList({ mutes, onRemove, onToggle, onReorder }: MuteListProps) {
+export function MuteList({
+  mutes,
+  onRemove,
+  onToggle,
+  onReorder,
+}: MuteListProps) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const dragCounter = useRef(0);
@@ -38,17 +43,14 @@ export function MuteList({ mutes, onRemove, onToggle, onReorder }: MuteListProps
     return () => clearInterval(id);
   }, [hasExpiring]);
 
-  const handleDragStart = useCallback(
-    (e: React.DragEvent, index: number) => {
-      setDragIndex(index);
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", String(index));
-      if (e.currentTarget instanceof HTMLElement) {
-        e.currentTarget.style.opacity = "0.4";
-      }
-    },
-    [],
-  );
+  const handleDragStart = useCallback((e: React.DragEvent, index: number) => {
+    setDragIndex(index);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", String(index));
+    if (e.currentTarget instanceof HTMLElement) {
+      e.currentTarget.style.opacity = "0.4";
+    }
+  }, []);
 
   const handleDragEnd = useCallback((e: React.DragEvent) => {
     if (e.currentTarget instanceof HTMLElement) {
@@ -86,6 +88,7 @@ export function MuteList({ mutes, onRemove, onToggle, onReorder }: MuteListProps
 
       const reordered = [...mutes];
       const [moved] = reordered.splice(dragIndex, 1);
+      if (!moved) return;
       reordered.splice(dropIndex, 0, moved);
       onReorder(reordered.map((m) => m.id));
     },
@@ -101,7 +104,7 @@ export function MuteList({ mutes, onRemove, onToggle, onReorder }: MuteListProps
   }
 
   return (
-    <ul className="divide-y divide-note-border dark:divide-gray-700" role="list">
+    <ul className="divide-y divide-note-border dark:divide-gray-700">
       {mutes.map((entry, index) => (
         <li
           key={entry.id}
@@ -112,7 +115,6 @@ export function MuteList({ mutes, onRemove, onToggle, onReorder }: MuteListProps
           onDragLeave={handleDragLeave}
           onDragOver={handleDragOver}
           onDrop={(e) => handleDrop(e, index)}
-          role="listitem"
           aria-label={`ミュートエントリ: ${entry.value}`}
           className={`flex items-center justify-between px-4 py-2.5 transition-colors cursor-grab active:cursor-grabbing ${
             dragOverIndex === index && dragIndex !== index
@@ -163,30 +165,40 @@ export function MuteList({ mutes, onRemove, onToggle, onReorder }: MuteListProps
                 )}
               </div>
               {/* Advanced filter badges + expiry badge */}
-              {(entry.expiresAt || (entry.type === "keyword" && (entry.matchTargets || entry.caseSensitive || entry.exclude))) && (
+              {(entry.expiresAt ||
+                (entry.type === "keyword" &&
+                  (entry.matchTargets ||
+                    entry.caseSensitive ||
+                    entry.exclude))) && (
                 <div className="flex flex-wrap gap-1 mt-0.5">
-                  {entry.expiresAt && (() => {
-                    const urgent = entry.expiresAt - Date.now() < 3600000;
-                    return (
+                  {entry.expiresAt &&
+                    (() => {
+                      const urgent = entry.expiresAt - Date.now() < 3600000;
+                      return (
+                        <span
+                          className={`text-2xs px-1 py-0.5 rounded ${
+                            urgent
+                              ? "bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400"
+                              : "bg-note-bg dark:bg-gray-700 text-note-muted dark:text-gray-500"
+                          }`}
+                        >
+                          {formatRemaining(entry.expiresAt)}
+                        </span>
+                      );
+                    })()}
+                  {entry.type === "keyword" &&
+                    entry.matchTargets?.map((t) => (
                       <span
-                        className={`text-2xs px-1 py-0.5 rounded ${
-                          urgent
-                            ? "bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400"
-                            : "bg-note-bg dark:bg-gray-700 text-note-muted dark:text-gray-500"
-                        }`}
+                        key={t}
+                        className="text-2xs px-1 py-0.5 rounded bg-note-bg dark:bg-gray-700 text-note-muted dark:text-gray-500"
                       >
-                        {formatRemaining(entry.expiresAt)}
+                        {t === "title"
+                          ? "タイトル"
+                          : t === "body"
+                            ? "本文"
+                            : "タグ"}
                       </span>
-                    );
-                  })()}
-                  {entry.type === "keyword" && entry.matchTargets?.map((t) => (
-                    <span
-                      key={t}
-                      className="text-2xs px-1 py-0.5 rounded bg-note-bg dark:bg-gray-700 text-note-muted dark:text-gray-500"
-                    >
-                      {t === "title" ? "タイトル" : t === "body" ? "本文" : "タグ"}
-                    </span>
-                  ))}
+                    ))}
                   {entry.type === "keyword" && entry.caseSensitive && (
                     <span className="text-2xs px-1 py-0.5 rounded bg-note-bg dark:bg-gray-700 text-note-muted dark:text-gray-500">
                       Aa

@@ -8,24 +8,23 @@
 //   MutationObserver は 250ms debounce バッチ処理。
 
 import type {
+  ArticleInfo,
+  FilterLogic,
   MuteEntry,
   MutesResponse,
   SettingsResponse,
-  ArticleInfo,
-  FilterLogic,
 } from "@shared/types";
 import {
-  SELECTORS,
-  OBSERVER_CONFIG,
   DEBOUNCE_MS,
   HIDDEN_CLASS,
+  OBSERVER_CONFIG,
+  SELECTORS,
   extractUsernameFromHref,
   extractUsernameFromUserLink,
   findCardContainer,
-  resetDisplayCache,
   isGridContainer,
-  isFlexContainer,
-  isContentsElement,
+  isLikelyBatchWrapper,
+  resetDisplayCache,
 } from "./selectors";
 
 // --- ローカルキャッシュ ---
@@ -44,12 +43,11 @@ const MUTE_BTN_USER_ATTR = "data-notemute-user";
 const usernameCache = new WeakMap<HTMLElement, string>();
 
 // --- バッチ処理用 ---
-let pendingNodes = new Set<HTMLElement>();
+const pendingNodes = new Set<HTMLElement>();
 let batchTimer: ReturnType<typeof setTimeout> | null = null;
 let rafId: number | null = null;
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 let retryTimerIds: ReturnType<typeof setTimeout>[] = [];
-
 
 // --- マーカー属性 ---
 const HIDDEN_ATTR = "data-notemute-hidden";
@@ -138,8 +136,7 @@ function createDurationRow(id: string): HTMLElement {
   const row = document.createElement("div");
   row.className = "duration-row";
   row.dataset.durGroup = id;
-  for (let i = 0; i < DURATION_OPTIONS.length; i++) {
-    const o = DURATION_OPTIONS[i];
+  for (const [i, o] of DURATION_OPTIONS.entries()) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = i === 0 ? "dur active" : "dur";
@@ -161,7 +158,10 @@ function setupDurationRow(modal: HTMLElement, groupId: string): void {
   });
 }
 
-function getSelectedDuration(modal: HTMLElement, groupId: string): number | undefined {
+function getSelectedDuration(
+  modal: HTMLElement,
+  groupId: string,
+): number | undefined {
   const row = modal.querySelector(`[data-dur-group="${groupId}"]`);
   if (!row) return undefined;
   const active = row.querySelector(".dur.active") as HTMLElement | null;
@@ -246,7 +246,10 @@ function showMuteModal(
     if (kw) {
       const expiresAt = getSelectedDuration(modal, "kw-dur");
       chrome.runtime
-        .sendMessage({ type: "ADD_MUTE", payload: { muteType: "keyword", value: kw, expiresAt } })
+        .sendMessage({
+          type: "ADD_MUTE",
+          payload: { muteType: "keyword", value: kw, expiresAt },
+        })
         .catch(() => {});
       showModalDone();
     }
@@ -276,8 +279,12 @@ function hideModal(): void {
 async function fetchAndCacheMutes(): Promise<void> {
   try {
     const [mutesRes, settingsRes] = await Promise.all([
-      chrome.runtime.sendMessage({ type: "GET_MUTES" }) as Promise<MutesResponse>,
-      chrome.runtime.sendMessage({ type: "GET_SETTINGS" }) as Promise<SettingsResponse>,
+      chrome.runtime.sendMessage({
+        type: "GET_MUTES",
+      }) as Promise<MutesResponse>,
+      chrome.runtime.sendMessage({
+        type: "GET_SETTINGS",
+      }) as Promise<SettingsResponse>,
     ]);
     if (mutesRes?.payload) {
       updateLocalCache(mutesRes.payload.mutes, mutesRes.payload.globalEnabled);
@@ -354,19 +361,13 @@ function detectPaidArticle(card: HTMLElement): boolean {
  */
 function detectMembershipArticle(card: HTMLElement): boolean {
   // 1. BEM クラス
-  if (
-    card.querySelector(
-      '[class*="membershipBadge"], [class*="membership"]',
-    )
-  ) {
+  if (card.querySelector('[class*="membershipBadge"], [class*="membership"]')) {
     return true;
   }
 
   // 2. aria-label ベース
   if (
-    card.querySelector(
-      '[aria-label*="メンバーシップ"], [aria-label*="限定"]',
-    )
+    card.querySelector('[aria-label*="メンバーシップ"], [aria-label*="限定"]')
   ) {
     return true;
   }
@@ -394,14 +395,18 @@ function detectMembershipArticle(card: HTMLElement): boolean {
 function extractArticleInfo(card: HTMLElement): ArticleInfo | null {
   let username: string | null = null;
 
-  const articleLink = card.querySelector<HTMLAnchorElement>(SELECTORS.articleLink);
+  const articleLink = card.querySelector<HTMLAnchorElement>(
+    SELECTORS.articleLink,
+  );
   if (articleLink) {
     const href = articleLink.getAttribute("href");
     if (href) username = extractUsernameFromHref(href);
   }
 
   if (!username) {
-    const userLinks = card.querySelectorAll<HTMLAnchorElement>(SELECTORS.userLink);
+    const userLinks = card.querySelectorAll<HTMLAnchorElement>(
+      SELECTORS.userLink,
+    );
     for (const link of userLinks) {
       const href = link.getAttribute("href");
       if (href) {
@@ -507,7 +512,21 @@ function shouldMute(info: ArticleInfo): boolean {
 const flattenedWrappers = new WeakSet<HTMLElement>();
 let cachedGridContainers: HTMLElement[] | null = null;
 
+function pruneInvalidFlattenedWrappers(): void {
+  const flattened = document.querySelectorAll<HTMLElement>(
+    `[${CONTENTS_ATTR}]`,
+  );
+  for (const wrapper of flattened) {
+    const parent = wrapper.parentElement;
+    if (!parent || !isGridContainer(parent) || !isLikelyBatchWrapper(wrapper)) {
+      wrapper.removeAttribute(CONTENTS_ATTR);
+    }
+  }
+}
+
 function flattenBatchWrappers(): void {
+  pruneInvalidFlattenedWrappers();
+
   if (!cachedGridContainers) {
     cachedGridContainers = Array.from(
       document.querySelectorAll<HTMLElement>(SELECTORS.gridFeedContainers),
@@ -519,31 +538,12 @@ function flattenBatchWrappers(): void {
 
     for (const child of grid.children) {
       if (!(child instanceof HTMLElement)) continue;
-      if (flattenedWrappers.has(child)) continue;
-
-      // 既にカード判定可能な要素はスキップ
-      if (
-        child.tagName === "ARTICLE" ||
-        child.tagName === "LI" ||
-        child.dataset.noteCard !== undefined ||
-        child.querySelector(":scope > " + SELECTORS.articleLink)
-      ) {
+      if (flattenedWrappers.has(child) && child.hasAttribute(CONTENTS_ATTR)) {
         continue;
       }
 
-      // 自身が Grid/Flex なら中間ラッパーではない
-      if (isGridContainer(child) || isFlexContainer(child)) continue;
+      if (!isLikelyBatchWrapper(child)) continue;
 
-      // 構造的なクラス名を持つ要素はバッチラッパーではない
-      // (BEM 系 __body, __nav, __header 等、Tailwind ユーティリティでない固有クラス)
-      if (child.className && /\b\w+__\w+/.test(child.className)) continue;
-
-      // 内部にカードリンクがあるか確認
-      const hasCardLinks = child.querySelector(SELECTORS.articleLink);
-      if (!hasCardLinks) continue;
-
-      // 内部に Grid 直接子になれるカード要素が複数あれば中間ラッパー
-      // display:contents で透過させる
       child.setAttribute(CONTENTS_ATTR, "");
       flattenedWrappers.add(child);
     }
@@ -699,7 +699,9 @@ function scanCards(force: boolean): void {
 // ============================================================
 
 function extractUsernameFromCard(card: HTMLElement): string | null {
-  const articleLink = card.querySelector<HTMLAnchorElement>(SELECTORS.articleLink);
+  const articleLink = card.querySelector<HTMLAnchorElement>(
+    SELECTORS.articleLink,
+  );
   if (articleLink) {
     const href = articleLink.getAttribute("href");
     if (href) {
@@ -707,7 +709,9 @@ function extractUsernameFromCard(card: HTMLElement): string | null {
       if (name) return name;
     }
   }
-  const userLinks = card.querySelectorAll<HTMLAnchorElement>(SELECTORS.userLink);
+  const userLinks = card.querySelectorAll<HTMLAnchorElement>(
+    SELECTORS.userLink,
+  );
   for (const link of userLinks) {
     const href = link.getAttribute("href");
     if (href) {
@@ -882,10 +886,9 @@ function startObserver(): void {
 function setupSpaDetection(): void {
   // Navigation API（Chrome 102+）を優先、非対応ブラウザは history パッチにフォールバック
   if ("navigation" in window) {
-    (window as unknown as { navigation: EventTarget }).navigation.addEventListener(
-      "navigatesuccess",
-      () => onUrlChange(),
-    );
+    (
+      window as unknown as { navigation: EventTarget }
+    ).navigation.addEventListener("navigatesuccess", () => onUrlChange());
   } else {
     const originalPushState = history.pushState.bind(history);
     history.pushState = (...args: Parameters<typeof history.pushState>) => {
@@ -893,7 +896,9 @@ function setupSpaDetection(): void {
       onUrlChange();
     };
     const originalReplaceState = history.replaceState.bind(history);
-    history.replaceState = (...args: Parameters<typeof history.replaceState>) => {
+    history.replaceState = (
+      ...args: Parameters<typeof history.replaceState>
+    ) => {
       originalReplaceState(...args);
       onUrlChange();
     };

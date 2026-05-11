@@ -2,7 +2,6 @@
 // 設定パネルコンポーネント
 // ============================================================
 
-import { useCallback, useEffect, useState } from "react";
 import type {
   ExportResponse,
   FilterLogic,
@@ -11,6 +10,7 @@ import type {
   NoteMuteSettings,
   SettingsResponse,
 } from "@shared/types";
+import { useCallback, useEffect, useState } from "react";
 
 export function SettingsPanel() {
   const [settings, setSettings] = useState<NoteMuteSettings | null>(null);
@@ -20,7 +20,9 @@ export function SettingsPanel() {
 
   useEffect(() => {
     (
-      chrome.runtime.sendMessage({ type: "GET_SETTINGS" }) as Promise<SettingsResponse>
+      chrome.runtime.sendMessage({
+        type: "GET_SETTINGS",
+      }) as Promise<SettingsResponse>
     ).then((res) => {
       if (res?.payload) {
         setSettings(res.payload);
@@ -109,9 +111,9 @@ export function SettingsPanel() {
 
       {/* 記事フィルタ */}
       <div className="space-y-2">
-        <label className="text-xs font-medium text-note-text dark:text-gray-300 block mb-1.5">
+        <div className="text-xs font-medium text-note-text dark:text-gray-300 block mb-1.5">
           記事フィルタ
-        </label>
+        </div>
         <label className="flex items-center gap-2.5 cursor-pointer">
           <input
             type="checkbox"
@@ -144,9 +146,9 @@ export function SettingsPanel() {
 
       {/* フィルタロジック */}
       <div>
-        <label className="text-xs font-medium text-note-text dark:text-gray-300 block mb-1.5">
+        <div className="text-xs font-medium text-note-text dark:text-gray-300 block mb-1.5">
           フィルタロジック
-        </label>
+        </div>
         <div className="flex gap-1">
           {(["AND", "OR"] as FilterLogic[]).map((logic) => (
             <button
@@ -175,14 +177,16 @@ export function SettingsPanel() {
           className="h-3.5 w-3.5 rounded border-gray-300 text-note-green focus:ring-note-green"
           aria-label="デバッグモード"
         />
-        <span className="text-xs text-note-text dark:text-gray-300">デバッグモード</span>
+        <span className="text-xs text-note-text dark:text-gray-300">
+          デバッグモード
+        </span>
       </label>
 
       {/* テーマ */}
       <div>
-        <label className="text-xs font-medium text-note-text dark:text-gray-300 block mb-1.5">
+        <div className="text-xs font-medium text-note-text dark:text-gray-300 block mb-1.5">
           テーマ
-        </label>
+        </div>
         <div className="flex gap-1">
           {(
             [
@@ -210,9 +214,9 @@ export function SettingsPanel() {
 
       {/* プリセット */}
       <div>
-        <label className="text-xs font-medium text-note-text dark:text-gray-300 block mb-1.5">
+        <div className="text-xs font-medium text-note-text dark:text-gray-300 block mb-1.5">
           プリセット
-        </label>
+        </div>
         <div className="flex flex-col gap-1">
           {[
             { id: "aiFilter", label: "AI記事フィルタ" },

@@ -126,9 +126,11 @@ export const SELECTORS = {
     "[class*='font-bold']",
   ].join(", "),
 
-  cardBody: "[class*='line-clamp-3'], [class*='line-clamp-2'], p[class*='text-']",
+  cardBody:
+    "[class*='line-clamp-3'], [class*='line-clamp-2'], p[class*='text-']",
 
-  userAvatar: "img[class*='rounded-full'], img[src*='cloudfront.net'][class*='round']",
+  userAvatar:
+    "img[class*='rounded-full'], img[src*='cloudfront.net'][class*='round']",
 
   userName: "[class*='text-text-secondary'], [class*='text-note-muted']",
 
@@ -212,6 +214,75 @@ export function isFlexContainer(el: HTMLElement): boolean {
 
 export function isContentsElement(el: HTMLElement): boolean {
   return getCachedDisplay(el) === "contents";
+}
+
+function getUniqueArticleHrefs(el: HTMLElement): Set<string> {
+  const hrefs = new Set<string>();
+  if (el.matches(SELECTORS.articleLink)) {
+    const href = (el as HTMLAnchorElement).getAttribute("href");
+    if (href) hrefs.add(href);
+  }
+  for (const link of el.querySelectorAll<HTMLAnchorElement>(
+    SELECTORS.articleLink,
+  )) {
+    const href = link.getAttribute("href");
+    if (href) hrefs.add(href);
+  }
+  return hrefs;
+}
+
+function hasDirectArticleLink(el: HTMLElement): boolean {
+  for (const child of el.children) {
+    if (child instanceof HTMLElement && child.matches(SELECTORS.articleLink)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * 無限スクロールで挿入される「複数カードだけを束ねる一時ラッパー」か判定する。
+ * プロフィール/マガジンの外側カラムや section group を display:contents 化すると
+ * ページレイアウトが崩れるため、直下の子が個別カードである場合だけ許可する。
+ */
+export function isLikelyBatchWrapper(wrapper: HTMLElement): boolean {
+  if (
+    wrapper.tagName === "ARTICLE" ||
+    wrapper.tagName === "LI" ||
+    wrapper.dataset.noteCard !== undefined ||
+    hasDirectArticleLink(wrapper)
+  ) {
+    return false;
+  }
+
+  if (isGridContainer(wrapper) || isFlexContainer(wrapper)) return false;
+
+  const className =
+    typeof wrapper.className === "string" ? wrapper.className : "";
+  if (className && /\b\w+__\w+/.test(className)) return false;
+
+  let cardLikeChildren = 0;
+  let meaningfulChildren = 0;
+
+  for (const child of wrapper.children) {
+    if (!(child instanceof HTMLElement)) continue;
+    if (child.matches("script, style, template")) continue;
+
+    const articleHrefCount = getUniqueArticleHrefs(child).size;
+    if (articleHrefCount === 0) {
+      if ((child.textContent ?? "").trim().length > 0) return false;
+      continue;
+    }
+
+    meaningfulChildren++;
+
+    if (articleHrefCount !== 1) return false;
+    if (child.matches("main, section, header, nav, aside")) return false;
+
+    cardLikeChildren++;
+  }
+
+  return cardLikeChildren >= 2 && cardLikeChildren === meaningfulChildren;
 }
 
 /**

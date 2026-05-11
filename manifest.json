@@ -1,15 +1,10 @@
 {
   "manifest_version": 3,
   "name": "NoteMute",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "note.com の記事をユーザー名・キーワードでミュート（非表示）する拡張機能",
-  "permissions": [
-    "storage",
-    "contextMenus"
-  ],
-  "host_permissions": [
-    "https://note.com/*"
-  ],
+  "permissions": ["storage", "contextMenus"],
+  "host_permissions": ["https://note.com/*"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

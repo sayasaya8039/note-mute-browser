@@ -3,15 +3,13 @@
 // ============================================================
 
 import {
-  type MuteEntry,
-  type MuteType,
-  type MuteStats,
-  type NoteMuteSettings,
-  type StorageData,
   BUILTIN_PRESETS,
-  DEFAULT_STORAGE,
   DEFAULT_SETTINGS,
   DEFAULT_STATS,
+  type MuteEntry,
+  type MuteStats,
+  type MuteType,
+  type NoteMuteSettings,
 } from "./types";
 
 /** sync ストレージの安全上限（8KB/item, 100KB total → 80KB マージン） */
@@ -46,10 +44,7 @@ export async function saveMuteList(mutes: MuteEntry[]): Promise<void> {
  * ミュートリストを読み込み（overflow フラグで切り替え）
  */
 async function loadMuteList(): Promise<MuteEntry[]> {
-  const syncData = await chrome.storage.sync.get([
-    "mutes",
-    "storageOverflow",
-  ]);
+  const syncData = await chrome.storage.sync.get(["mutes", "storageOverflow"]);
   if (syncData.storageOverflow) {
     const localData = await chrome.storage.local.get("mutes");
     return (localData.mutes as MuteEntry[] | undefined) ?? [];
@@ -94,7 +89,10 @@ export async function getMuteList(): Promise<MuteEntry[]> {
     (m) => m.expiresAt === undefined || m.expiresAt > now,
   );
   // 期限切れエントリの永続化クリーンアップは定期的に実行
-  if (active.length < mutes.length && now - lastExpiryCleanup > EXPIRY_CLEANUP_INTERVAL) {
+  if (
+    active.length < mutes.length &&
+    now - lastExpiryCleanup > EXPIRY_CLEANUP_INTERVAL
+  ) {
     lastExpiryCleanup = now;
     await saveMuteList(active);
   }
@@ -214,10 +212,10 @@ function isValidMuteEntry(m: unknown): m is MuteEntry {
   );
 }
 
-export async function importMutes(
-  newMutes: MuteEntry[],
-): Promise<MuteEntry[]> {
-  const validated = (Array.isArray(newMutes) ? newMutes : []).filter(isValidMuteEntry);
+export async function importMutes(newMutes: MuteEntry[]): Promise<MuteEntry[]> {
+  const validated = (Array.isArray(newMutes) ? newMutes : []).filter(
+    isValidMuteEntry,
+  );
   const existing = await getMuteList();
   const existingKeys = new Set(
     existing.map((m) => `${m.type}:${m.value.toLowerCase()}`),

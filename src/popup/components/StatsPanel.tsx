@@ -2,14 +2,19 @@
 // 統計パネルコンポーネント
 // ============================================================
 
-import { useEffect, useState } from "react";
 import type { MuteStats, StatsResponse } from "@shared/types";
+import { useEffect, useState } from "react";
 
 function BarChart({ data }: { data: Record<string, number> }) {
   const entries = Object.entries(data).slice(-7);
   const max = Math.max(...entries.map(([, v]) => v), 1);
   return (
-    <svg viewBox="0 0 280 100" className="w-full h-24" aria-label="過去7日間のミュート数グラフ" role="img">
+    <svg
+      viewBox="0 0 280 100"
+      className="w-full h-24"
+      aria-label="過去7日間のミュート数グラフ"
+      role="img"
+    >
       {entries.map(([date, count], i) => (
         <g key={date}>
           <rect
@@ -40,14 +45,16 @@ export function StatsPanel() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    (chrome.runtime.sendMessage({ type: "GET_STATS" }) as Promise<StatsResponse>).then(
-      (res) => {
-        if (res?.payload) {
-          setStats(res.payload);
-        }
-        setLoading(false);
-      },
-    );
+    (
+      chrome.runtime.sendMessage({
+        type: "GET_STATS",
+      }) as Promise<StatsResponse>
+    ).then((res) => {
+      if (res?.payload) {
+        setStats(res.payload);
+      }
+      setLoading(false);
+    });
   }, []);
 
   if (loading || !stats) {
@@ -72,16 +79,28 @@ export function StatsPanel() {
       {/* サマリー */}
       <div className="grid grid-cols-3 gap-2">
         <div className="bg-note-bg dark:bg-gray-800 rounded-lg p-2.5 text-center">
-          <div className="text-lg font-bold text-note-green">{stats.totalMuted}</div>
-          <div className="text-2xs text-note-muted dark:text-gray-500">累計</div>
+          <div className="text-lg font-bold text-note-green">
+            {stats.totalMuted}
+          </div>
+          <div className="text-2xs text-note-muted dark:text-gray-500">
+            累計
+          </div>
         </div>
         <div className="bg-note-bg dark:bg-gray-800 rounded-lg p-2.5 text-center">
-          <div className="text-lg font-bold text-note-text dark:text-gray-200">{todayCount}</div>
-          <div className="text-2xs text-note-muted dark:text-gray-500">今日</div>
+          <div className="text-lg font-bold text-note-text dark:text-gray-200">
+            {todayCount}
+          </div>
+          <div className="text-2xs text-note-muted dark:text-gray-500">
+            今日
+          </div>
         </div>
         <div className="bg-note-bg dark:bg-gray-800 rounded-lg p-2.5 text-center">
-          <div className="text-lg font-bold text-note-text dark:text-gray-200">{monthCount}</div>
-          <div className="text-2xs text-note-muted dark:text-gray-500">今月</div>
+          <div className="text-lg font-bold text-note-text dark:text-gray-200">
+            {monthCount}
+          </div>
+          <div className="text-2xs text-note-muted dark:text-gray-500">
+            今月
+          </div>
         </div>
       </div>
 
@@ -107,8 +126,12 @@ export function StatsPanel() {
                 key={username}
                 className="flex items-center justify-between py-1.5 px-3 bg-note-bg dark:bg-gray-800 rounded text-xs"
               >
-                <span className="text-note-text dark:text-gray-300 truncate">@{username}</span>
-                <span className="text-note-muted dark:text-gray-500 shrink-0 ml-2">{count}件</span>
+                <span className="text-note-text dark:text-gray-300 truncate">
+                  @{username}
+                </span>
+                <span className="text-note-muted dark:text-gray-500 shrink-0 ml-2">
+                  {count}件
+                </span>
               </li>
             ))}
           </ul>

@@ -72,6 +72,7 @@ export function SearchBox({
               viewBox="0 0 20 20"
               fill="currentColor"
               className="w-3.5 h-3.5"
+              aria-hidden="true"
             >
               <path
                 fillRule="evenodd"

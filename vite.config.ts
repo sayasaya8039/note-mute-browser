@@ -7,7 +7,7 @@ import {
 } from "node:fs";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { type Plugin, defineConfig } from "vite";
 
 /**
  * ビルド後に manifest.json と content.css を出力フォルダにコピーするプラグイン
@@ -19,7 +19,10 @@ function copyExtensionFiles(): Plugin {
       const outDir = resolve(__dirname, "note_mute_browser");
 
       // manifest.json をコピー
-      copyFileSync(resolve(__dirname, "manifest.json"), resolve(outDir, "manifest.json"));
+      copyFileSync(
+        resolve(__dirname, "manifest.json"),
+        resolve(outDir, "manifest.json"),
+      );
 
       // content.css をコピー（src/content/styles.css → content.css）
       const contentCssSrc = resolve(__dirname, "src/content/styles.css");
